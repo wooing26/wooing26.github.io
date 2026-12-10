@@ -45,7 +45,7 @@ if __name__ == "__main__":
             assert path.is_relative_to(ROOT) and path.is_file(), ref
         if url.fragment:
             assert url.fragment in parser.ids, ref
-    assert len(set(parser.downloads)) == 5, "Expected five downloadable documents"
+    assert len(set(parser.downloads)) == 6, "Expected one resume and five portfolios"
     for ref in set(parser.downloads):
         assert (ROOT / ref).read_bytes().startswith(b"%PDF-"), ref
     assert "park-wooyoung-career.pdf" not in source
@@ -57,8 +57,8 @@ if __name__ == "__main__":
     downloads = source.split('<section class="downloads-section"', 1)[1].split("</section>", 1)[0]
     outside_downloads = source.split('<section class="downloads-section"', 1)[0] + source.split('<section class="downloads-section"', 1)[1].split('</section>', 1)[1]
     assert not re.search(r'href="downloads/[^\"]+\.pdf"|\bdownload=', outside_downloads), "PDF downloads must remain in the final downloads section, including gallery templates"
-    assert len(parser.downloads) == 5, "Each PDF must have exactly one download link"
-    assert downloads.count('class="document-projects"') == 5, "Every document needs a project list"
+    assert len(parser.downloads) == 6, "Each PDF must have exactly one download link"
+    assert downloads.count('class="document-projects"') == 6, "Every document needs a project list"
     assert "<img" not in downloads
     assert all(image.get("alt") for image in parser.images), "Missing image descriptions"
     assert 'lang="ko"' in source and 'name="viewport"' in source
@@ -69,4 +69,4 @@ if __name__ == "__main__":
     assert len(previews) == 15
     assert all(int(image["width"]) <= 640 and int(image["height"]) <= 560 for image in previews)
     assert (ROOT / ".nojekyll").is_file()
-    print(f"PASS: {len(parser.ids)} anchors, {len(parser.images)} images, 5 PDFs, all local links.")
+    print(f"PASS: {len(parser.ids)} anchors, {len(parser.images)} images, {len(parser.downloads)} PDFs, all local links.")
